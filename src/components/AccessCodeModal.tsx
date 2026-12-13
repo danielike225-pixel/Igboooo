@@ -273,7 +273,7 @@ export function AccessCodeModal({
                 {/* Spring badge */}
                 <motion.div
                   initial={{ scale: 0.25, rotate: -18 }}
-                  animate={{ scale: [0.25, 1.12, 1], rotate: 0 }}
+                  animate={{ scale: 1, rotate: 0 }}
                   transition={{ type: 'spring', stiffness: 320, damping: 20 }}
                   className="relative w-16 h-16 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-lg"
                 >

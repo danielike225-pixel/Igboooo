@@ -398,7 +398,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#ECEFF3] text-slate-900 flex flex-col overflow-x-hidden print:bg-white">
+      <div className="min-h-screen bg-white text-slate-900 flex flex-col overflow-x-hidden print:bg-white">
         {/* Print-blocked fallback message if user triggers Cmd/Ctrl+P while locked */}
         <div id="print-locked-notice" className="hidden">
           Access code required to print this ticket.
