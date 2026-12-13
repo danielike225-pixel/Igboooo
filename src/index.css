@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  body[data-unlocked="true"] #ticket-print-root,
+  body[data-unlocked="true"] #ticket-print-root * {
+    visibility: visible;
+  }
+  body[data-unlocked="true"] #ticket-print-root {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  body:not([data-unlocked="true"]) #print-locked-notice,
+  body:not([data-unlocked="true"]) #print-locked-notice * {
+    visibility: visible;
+  }
+  body:not([data-unlocked="true"]) #print-locked-notice {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Remix TicketPress Studio",
+  "description": "Create print-accurate custom tickets, passes, and e-ticket PDFs with your own brand logo, exact schedules, scannable barcodes, and high-resolution image exports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
