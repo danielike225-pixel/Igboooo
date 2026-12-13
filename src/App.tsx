@@ -23,6 +23,7 @@ import {
   validateBoardingPass,
 } from './utils/boardingPass';
 import { prepareBoardingPassPdf, prepareBoardingPassPng } from './utils/exportPass';
+import { getPassSealStore } from './utils/passSeal';
 
 const LEGACY_SESSION_TOKEN_KEY = 'ticketpress_unlock_token_v1';
 
@@ -130,29 +131,17 @@ export default function App() {
   }, []);
 
   const consumeActiveCode = React.useCallback(
-    async (action: 'pdf' | 'png' | 'print', tokenOverride?: string | null): Promise<boolean> => {
+    async (_action: 'pdf' | 'png' | 'print', tokenOverride?: string | null): Promise<boolean> => {
       const token = tokenOverride ?? unlockToken;
       if (!token) return false;
-      try {
-        const res = await fetch('/api/codes/consume', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ action }),
-          keepalive: true,
-        });
-        if (!res.ok) {
-          setUnlockToken(null);
-          setIsUnlocked(false);
-          setIsEditorOpen(false);
-          return false;
-        }
-        return true;
-      } catch {
+      const result = getPassSealStore().consumeToken(token);
+      if (!result.ok) {
+        setUnlockToken(null);
+        setIsUnlocked(false);
+        setIsEditorOpen(false);
         return false;
       }
+      return true;
     },
     [unlockToken]
   );
@@ -162,15 +151,7 @@ export default function App() {
     const handleBeforePrint = () => {
       if (!isUnlocked || !unlockToken || printConsumingRef.current) return;
       printConsumingRef.current = true;
-      void fetch('/api/codes/consume', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${unlockToken}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ action: 'print' }),
-        keepalive: true,
-      });
+      getPassSealStore().consumeToken(unlockToken);
     };
 
     const handleAfterPrint = () => {
@@ -276,7 +257,7 @@ export default function App() {
     }
   };
 
-  const handleLockSession = async () => {
+  const handleLockSession = () => {
     const tokenToRevoke = unlockToken;
     setIsUnlocked(false);
     setIsEditorOpen(false);
@@ -285,14 +266,7 @@ export default function App() {
       'Pass locked without printing or saving. Your edited details stay saved, and your code still works until you print or save a PNG/PDF.'
     );
     if (tokenToRevoke) {
-      try {
-        await fetch('/api/codes/lock', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${tokenToRevoke}` },
-        });
-      } catch {
-        // ignore network errors on lock
-      }
+      getPassSealStore().revokeToken(tokenToRevoke);
     }
   };
 

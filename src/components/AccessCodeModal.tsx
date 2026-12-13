@@ -1,6 +1,7 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { KeyRound, Lock, ShieldCheck, X } from 'lucide-react';
+import { getPassSealStore } from '../utils/passSeal';
 
 interface AccessCodeModalProps {
   isOpen: boolean;
@@ -63,7 +64,7 @@ export function AccessCodeModal({
     }
   }, [onUnlockSuccess]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!code.trim() || isSubmitting) {
       setError('Please enter your access code.');
@@ -75,21 +76,23 @@ export function AccessCodeModal({
     setError(null);
 
     try {
-      const res = await fetch('/api/codes/redeem', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code }),
-      });
-      const payload = (await res.json()) as { ok?: boolean; token?: string; error?: string };
+      const result = getPassSealStore().redeem(code);
 
-      if (!res.ok || !payload.ok || !payload.token) {
-        setError(payload.error || 'Invalid or already used access code.');
+      if (result.status === 'invalid') {
+        setError('Invalid access code. Please check your code and try again.');
         setShakeCount((c) => c + 1);
         setIsSubmitting(false);
         return;
       }
 
-      pendingTokenRef.current = payload.token;
+      if (result.status === 'already_used') {
+        setError('This code has already been used for a printed or exported pass and cannot be used again.');
+        setShakeCount((c) => c + 1);
+        setIsSubmitting(false);
+        return;
+      }
+
+      pendingTokenRef.current = result.token;
       setIsSubmitting(false);
       setPhase('unlocked');
       timerRef.current = window.setTimeout(() => {
